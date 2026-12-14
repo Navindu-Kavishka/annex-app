@@ -1,4 +1,4 @@
-/// One person's membership of one house: the join between a user and a house.
+// house membership model
 class Member {
   // member constructor
   const Member({

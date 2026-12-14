@@ -1,23 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The house colour. Teal feels calm and trustworthy, which suits a shared home.
+// house brand colour
 const Color annexTeal = Color(0xFF0F766E);
 
-/// Light colours, copied from design/tokens.json so the app matches Figma.
+// light colour tokens
 ColorScheme _lightScheme() {
-  // fromSeed fills every role, then copyWith pins the token colours
+  // build colour scheme from seed
   return ColorScheme.fromSeed(seedColor: annexTeal).copyWith(
     // brand teal
     primary: annexTeal,
     onPrimary: const Color(0xFFFFFFFF),
     primaryContainer: const Color(0xFFCCEFEA),
     onPrimaryContainer: const Color(0xFF0B4D47),
-    // amber: your turn, waiting to sync
+    // amber for turn and pending
     tertiary: const Color(0xFFB45309),
     onTertiary: const Color(0xFFFFFFFF),
     tertiaryContainer: const Color(0xFFFEF3C7),
     onTertiaryContainer: const Color(0xFF78350F),
-    // red: errors and delete
+    // red for errors and delete
     error: const Color(0xFFB91C1C),
     onError: const Color(0xFFFFFFFF),
     errorContainer: const Color(0xFFFEE2E2),
@@ -36,7 +36,7 @@ ColorScheme _lightScheme() {
   );
 }
 
-/// Dark colours: the same roles, lighter tints on a near-black teal.
+// dark colour tokens
 ColorScheme _darkScheme() {
   // same idea as the light scheme
   return ColorScheme.fromSeed(seedColor: annexTeal, brightness: Brightness.dark)
@@ -70,9 +70,7 @@ ColorScheme _darkScheme() {
   );
 }
 
-/// Colours Material has no role for: money and the offline state.
-/// Green and red are kept for money only, so they always mean "owed" and "owe".
-/// Screens read them with `AnnexColors.of(context)`.
+// extra money and offline colours
 class AnnexColors extends ThemeExtension<AnnexColors> {
   // constructor
   const AnnexColors({
@@ -97,12 +95,12 @@ class AnnexColors extends ThemeExtension<AnnexColors> {
   final Color oweContainer;
   final Color onOweContainer;
 
-  // no network: calm grey, because offline is a state, not an error
+  // grey for offline state
   final Color offline;
   final Color offlineContainer;
   final Color onOfflineContainer;
 
-  /// Light values from design/tokens.json.
+  // light extra colours
   static const AnnexColors light = AnnexColors(
     owed: Color(0xFF15803D),
     owedContainer: Color(0xFFDCFCE7),
@@ -115,7 +113,7 @@ class AnnexColors extends ThemeExtension<AnnexColors> {
     onOfflineContainer: Color(0xFF1E293B),
   );
 
-  /// Dark values: lighter text colours, darker backgrounds.
+  // dark extra colours
   static const AnnexColors dark = AnnexColors(
     owed: Color(0xFF4ADE80),
     owedContainer: Color(0xFF14361F),
@@ -128,15 +126,15 @@ class AnnexColors extends ThemeExtension<AnnexColors> {
     onOfflineContainer: Color(0xFFF1F5F9),
   );
 
-  /// Reads the colours of the current theme (light or dark).
+  // get current theme colours
   static AnnexColors of(BuildContext context) =>
       Theme.of(context).extension<AnnexColors>()!;
 
-  // required by ThemeExtension; the app never changes single colours
+  // copy colours unchanged
   @override
   AnnexColors copyWith() => this;
 
-  // blend the colours when the phone switches between light and dark
+  // blend colours between themes
   @override
   AnnexColors lerp(AnnexColors? other, double t) {
     if (other == null) return this;
@@ -156,10 +154,10 @@ class AnnexColors extends ThemeExtension<AnnexColors> {
   }
 }
 
-/// The light theme. Screens never pick colours themselves; they ask the theme.
+// light theme
 ThemeData buildAnnexTheme() => _buildTheme(_lightScheme(), AnnexColors.light);
 
-/// The dark theme. MaterialApp uses it when the phone is in dark mode.
+// dark theme
 ThemeData buildAnnexDarkTheme() => _buildTheme(_darkScheme(), AnnexColors.dark);
 
 // shapes and styles shared by both themes

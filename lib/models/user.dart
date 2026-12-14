@@ -1,4 +1,4 @@
-/// The signed-in person. Comes from /auth/login, /auth/register and /auth/me.
+// signed-in user model
 class AppUser {
   // constructor
   const AppUser({

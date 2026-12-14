@@ -1,4 +1,4 @@
-/// A boarding house. Every other record belongs to one of these.
+// house model
 class House {
   // constructor with defaults
   const House({
