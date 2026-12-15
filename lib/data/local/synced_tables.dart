@@ -1,0 +1,54 @@
+import '../../models/shopping_item.dart';
+
+// row conversion function types
+typedef JsonToRow = Map<String, Object?> Function(Map<String, dynamic> json);
+typedef RowToJson = Map<String, dynamic> Function(Map<String, Object?> row);
+
+// synced table description
+class SyncedTable {
+  const SyncedTable({
+    required this.name,
+    required this.apiPath,
+    required this.jsonKey,
+    required this.toRow,
+    required this.toJson,
+  });
+
+  // sqflite table name
+  final String name;
+
+  // rest path segment
+  final String apiPath;
+
+  // changes response key
+  final String jsonKey;
+
+  // row and json converters
+  final JsonToRow toRow;
+  final RowToJson toJson;
+}
+
+// list of synced tables
+class SyncedTables {
+  const SyncedTables._();
+
+  // shopping items table
+  static final SyncedTable shoppingItems = SyncedTable(
+    name: 'shopping_items',
+    apiPath: 'shopping-items',
+    jsonKey: 'shoppingItems',
+    toRow: (Map<String, dynamic> json) => ShoppingItem.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => ShoppingItem.fromRow(row).toJson(),
+  );
+
+  // more synced tables later
+  static final List<SyncedTable> all = <SyncedTable>[shoppingItems];
+
+  // find table by name
+  static SyncedTable? byName(String name) {
+    for (final SyncedTable table in all) {
+      if (table.name == name) return table;
+    }
+    return null;
+  }
+}
