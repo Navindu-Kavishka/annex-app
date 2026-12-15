@@ -1,0 +1,99 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/house_view_model.dart';
+import '../views/screens/app_shell.dart';
+import '../views/screens/auth/login_screen.dart';
+import '../views/screens/auth/register_screen.dart';
+import '../views/screens/coming_soon_screen.dart';
+import '../views/screens/home/home_screen.dart';
+import '../views/screens/house/choose_house_screen.dart';
+import '../views/screens/more/more_screen.dart';
+
+// app routes
+GoRouter buildRouter({
+  required AuthViewModel auth,
+  required HouseViewModel houses,
+}) {
+  return GoRouter(
+    // start on home screen
+    initialLocation: '/home',
+    refreshListenable: Listenable.merge(<Listenable>[auth, houses]),
+    // redirect by login and house
+    redirect: (BuildContext context, GoRouterState state) {
+      final String location = state.matchedLocation;
+      final bool signedIn = auth.isSignedIn;
+      final bool atAuthScreen = location == '/login' || location == '/register';
+      final bool onboarding = location == '/choose-house';
+
+      // send guests to login
+      if (!signedIn) return atAuthScreen ? null : '/login';
+      if (!houses.hasHouse) return onboarding ? null : '/choose-house';
+      if (atAuthScreen || onboarding) return '/home';
+      return null;
+    },
+    routes: <RouteBase>[
+      // auth and onboarding routes
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/choose-house', builder: (_, _) => const ChooseHouseScreen()),
+      // bottom tab shell
+      StatefulShellRoute.indexedStack(
+        builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) {
+          return AppShell(shell: shell);
+        },
+        branches: <StatefulShellBranch>[
+          // home tab
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+            ],
+          ),
+          // bills tab placeholder
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/bills',
+                builder: (_, _) => const ComingSoonScreen(
+                  title: 'Bills',
+                  message: 'Expenses, splits and balances arrive in Phase 4.',
+                ),
+              ),
+            ],
+          ),
+          // chores tab placeholder
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/chores',
+                builder: (_, _) => const ComingSoonScreen(
+                  title: 'Chores',
+                  message: 'The chore wheel and the rotation arrive in Phase 4.',
+                ),
+              ),
+            ],
+          ),
+          // shopping tab placeholder
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/shopping',
+                builder: (_, _) => const ComingSoonScreen(
+                  title: 'Shopping',
+                  message: 'The shared shopping list arrives in Phase 3.',
+                ),
+              ),
+            ],
+          ),
+          // more tab
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}
