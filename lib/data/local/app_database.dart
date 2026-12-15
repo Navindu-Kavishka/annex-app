@@ -8,7 +8,8 @@ class AppDatabase {
   final Database db;
 
   // schema version and file name
-  static const int schemaVersion = 1;
+  // bump schema version
+  static const int schemaVersion = 2;
   static const String fileName = 'annex.db';
 
   // open database file
@@ -18,6 +19,8 @@ class AppDatabase {
       dbPath,
       version: schemaVersion,
       onCreate: createSchema,
+      // run upgrades on old databases
+      onUpgrade: upgradeSchema,
     );
     return AppDatabase(database);
   }
@@ -25,7 +28,7 @@ class AppDatabase {
   // close database
   Future<void> close() => db.close();
 
-  // create every table
+  // create version 1 then upgrade
   static Future<void> createSchema(Database db, int version) async {
     // outbox queue table
     await db.execute('''
@@ -59,5 +62,20 @@ class AppDatabase {
         deleted INTEGER NOT NULL DEFAULT 0
       )
     ''');
+    if (version >= 2) await upgradeSchema(db, 1, 2);
+  }
+  // upgrade schema per version
+  static Future<void> upgradeSchema(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // version 2 shopping fields
+      await db.execute("ALTER TABLE shopping_items ADD COLUMN quantity TEXT NOT NULL DEFAULT ''");
+      await db.execute("ALTER TABLE shopping_items ADD COLUMN note TEXT NOT NULL DEFAULT ''");
+      await db.execute("ALTER TABLE shopping_items ADD COLUMN added_by TEXT NOT NULL DEFAULT ''");
+      await db.execute('ALTER TABLE shopping_items ADD COLUMN bought INTEGER NOT NULL DEFAULT 0');
+      await db.execute('ALTER TABLE shopping_items ADD COLUMN bought_by TEXT');
+      await db.execute(
+        'CREATE INDEX idx_shopping_house ON shopping_items (house_id, deleted, updated_at)',
+      );
+    }
   }
 }
