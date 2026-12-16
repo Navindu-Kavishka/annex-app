@@ -26,6 +26,15 @@ class _ChooseHouseScreenState extends State<ChooseHouseScreen> {
   final TextEditingController _landlordPhone = TextEditingController();
   final TextEditingController _inviteCode = TextEditingController();
 
+  // reload houses after sign in
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<HouseViewModel>().load();
+    });
+  }
+
   // clean up controllers
   @override
   void dispose() {

@@ -1,0 +1,81 @@
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+// local database and schema version
+class AppDatabase {
+  AppDatabase(this.db);
+
+  final Database db;
+
+  // schema version and file name
+  // bump schema version
+  static const int schemaVersion = 2;
+  static const String fileName = 'annex.db';
+
+  // open database file
+  static Future<AppDatabase> open({String? path}) async {
+    final String dbPath = path ?? p.join(await getDatabasesPath(), fileName);
+    final Database database = await openDatabase(
+      dbPath,
+      version: schemaVersion,
+      onCreate: createSchema,
+      // run upgrades on old databases
+      onUpgrade: upgradeSchema,
+    );
+    return AppDatabase(database);
+  }
+
+  // close database
+  Future<void> close() => db.close();
+
+  // create version 1 then upgrade
+  static Future<void> createSchema(Database db, int version) async {
+    // outbox queue table
+    await db.execute('''
+      CREATE TABLE outbox (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        entity TEXT NOT NULL,
+        entity_id TEXT NOT NULL,
+        op TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        base_version INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        last_error TEXT
+      )
+    ''');
+    // sync bookkeeping table
+    await db.execute('''
+      CREATE TABLE sync_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+    // shopping items table
+    await db.execute('''
+      CREATE TABLE shopping_items (
+        id TEXT PRIMARY KEY,
+        house_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL,
+        deleted INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    if (version >= 2) await upgradeSchema(db, 1, 2);
+  }
+  // upgrade schema per version
+  static Future<void> upgradeSchema(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // version 2 shopping fields
+      await db.execute("ALTER TABLE shopping_items ADD COLUMN quantity TEXT NOT NULL DEFAULT ''");
+      await db.execute("ALTER TABLE shopping_items ADD COLUMN note TEXT NOT NULL DEFAULT ''");
+      await db.execute("ALTER TABLE shopping_items ADD COLUMN added_by TEXT NOT NULL DEFAULT ''");
+      await db.execute('ALTER TABLE shopping_items ADD COLUMN bought INTEGER NOT NULL DEFAULT 0');
+      await db.execute('ALTER TABLE shopping_items ADD COLUMN bought_by TEXT');
+      await db.execute(
+        'CREATE INDEX idx_shopping_house ON shopping_items (house_id, deleted, updated_at)',
+      );
+    }
+  }
+}

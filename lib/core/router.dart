@@ -10,6 +10,7 @@ import '../views/screens/coming_soon_screen.dart';
 import '../views/screens/home/home_screen.dart';
 import '../views/screens/house/choose_house_screen.dart';
 import '../views/screens/more/more_screen.dart';
+import '../views/screens/shopping/shopping_screen.dart';
 
 // app routes
 GoRouter buildRouter({
@@ -77,13 +78,7 @@ GoRouter buildRouter({
           // shopping tab placeholder
           StatefulShellBranch(
             routes: <RouteBase>[
-              GoRoute(
-                path: '/shopping',
-                builder: (_, _) => const ComingSoonScreen(
-                  title: 'Shopping',
-                  message: 'The shared shopping list arrives in Phase 3.',
-                ),
-              ),
+              GoRoute(path: '/shopping', builder: (_, _) => const ShoppingScreen()),
             ],
           ),
           // more tab

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../viewmodels/auth_view_model.dart';
 import '../../../viewmodels/house_view_model.dart';
+import '../../../viewmodels/sync_view_model.dart';
 
 // profile, house details and logout
 class MoreScreen extends StatelessWidget {
@@ -44,8 +45,10 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final AuthViewModel auth = context.watch<AuthViewModel>();
     final HouseViewModel houses = context.watch<HouseViewModel>();
+    final SyncViewModel sync = context.watch<SyncViewModel>();
     final ThemeData theme = Theme.of(context);
     final String name = auth.user?.name ?? 'Signed in';
+    final DateTime? last = sync.lastSyncAt;
 
     // settings list
     return Scaffold(
@@ -75,6 +78,27 @@ class MoreScreen extends StatelessWidget {
                   ? 'Invite code ${houses.selectedHouse!.inviteCode}'
                   : 'House details come in Phase 4',
             ),
+          ),
+          // sync now tile
+          ListTile(
+            leading: const Icon(Icons.sync),
+            title: const Text('Sync now'),
+            // last sync time
+            subtitle: Text(
+              last == null
+                  ? 'Never synced on this phone'
+                  : 'Last sync ${TimeOfDay.fromDateTime(last.toLocal()).format(context)}',
+            ),
+            // spinner while syncing
+            trailing: sync.syncing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : null,
+            // start sync on tap
+            onTap: sync.syncing ? null : sync.syncNow,
           ),
           const Divider(),
           // sign out tile

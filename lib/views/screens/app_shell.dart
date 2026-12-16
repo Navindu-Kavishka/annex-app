@@ -1,8 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-// tab shell
-class AppShell extends StatelessWidget {
+import '../../viewmodels/sync_view_model.dart';
+import '../widgets/offline_banner.dart';
+// build tab frame with sync notices
+class AppShell extends StatefulWidget {
   // shell constructor
   const AppShell({super.key, required this.shell});
 
@@ -11,9 +14,51 @@ class AppShell extends StatelessWidget {
 
   // build tab frame
   @override
+  State<AppShell> createState() => _AppShellState();
+}
+// app shell state
+class _AppShellState extends State<AppShell> {
+  SyncViewModel? _sync;
+  // listen to sync view model
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final SyncViewModel sync = context.read<SyncViewModel>();
+    if (identical(sync, _sync)) return;
+    _sync?.removeListener(_onSyncChanged);
+    _sync = sync..addListener(_onSyncChanged);
+  }
+  // show snackbar after frame
+  void _onSyncChanged() {
+    final SyncViewModel? sync = _sync;
+    final String? message = sync?.message;
+    if (sync == null || message == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      sync.dismissMessage();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 4)),
+      );
+    });
+  }
+  // stop listening on dispose
+  @override
+  void dispose() {
+    _sync?.removeListener(_onSyncChanged);
+    super.dispose();
+  }
+  @override
   Widget build(BuildContext context) {
+    // tab navigation shell
+    final StatefulNavigationShell shell = widget.shell;
     return Scaffold(
-      body: shell,
+      // tabs with offline strip
+      body: Column(
+        children: <Widget>[
+          Expanded(child: shell),
+          const OfflineBanner(),
+        ],
+      ),
       // bottom navigation bar
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
