@@ -14,12 +14,16 @@ class ShoppingViewModel extends ChangeNotifier {
     required SyncViewModel sync,
   })  : _repository = repository,
         _houses = houses,
-        _sync = sync;
+        _sync = sync {
+    // reload after each sync
+    _sync.addListener(_onSync);
+  }
 
   // injected dependencies
   final ShoppingRepository _repository;
   final HouseViewModel _houses;
   final SyncViewModel _sync;
+  bool _wasSyncing = false;
 
   // screen state
   List<ShoppingItem> _items = const <ShoppingItem>[];
@@ -93,5 +97,18 @@ class ShoppingViewModel extends ChangeNotifier {
   Future<void> _afterWrite() async {
     await load();
     await _sync.syncNow();
+  }
+
+  // reload when a sync finishes
+  void _onSync() {
+    if (_wasSyncing && !_sync.syncing) load();
+    _wasSyncing = _sync.syncing;
+  }
+
+  // stop listening on dispose
+  @override
+  void dispose() {
+    _sync.removeListener(_onSync);
+    super.dispose();
   }
 }
