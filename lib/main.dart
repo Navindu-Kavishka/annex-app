@@ -7,6 +7,7 @@ import 'core/router.dart';
 import 'core/theme.dart';
 import 'viewmodels/auth_view_model.dart';
 import 'viewmodels/house_view_model.dart';
+import 'viewmodels/sync_view_model.dart';
 import 'views/screens/splash_screen.dart';
 
 // start the app
@@ -56,6 +57,7 @@ class _AnnexAppState extends State<AnnexApp> {
       providers: [
         ChangeNotifierProvider<AuthViewModel>.value(value: widget.services.auth),
         ChangeNotifierProvider<HouseViewModel>.value(value: widget.services.houses),
+        ChangeNotifierProvider<SyncViewModel>.value(value: widget.services.sync),
       ],
       // splash until router ready
       child: router == null

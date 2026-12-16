@@ -1,29 +1,44 @@
+import '../data/local/app_database.dart';
+import '../data/local/outbox_dao.dart';
+import '../data/local/sync_meta_dao.dart';
+import '../data/local/synced_store.dart';
 import '../data/remote/api_client.dart';
 import '../data/remote/auth_api.dart';
 import '../data/remote/houses_api.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/house_repository.dart';
+import '../services/connectivity_watcher.dart';
 import '../services/session_store.dart';
+import '../services/sync_service.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/house_view_model.dart';
+import '../viewmodels/sync_view_model.dart';
 
 // build app dependencies
 class AppServices {
   // private constructor
   AppServices._({
+    // database and sync service
+    required this.database,
     required this.api,
     required this.session,
+    required this.syncService,
     required this.auth,
     required this.houses,
+    required this.sync,
   });
 
+  // local database
+  final AppDatabase database;
   // shared services and viewmodels
   final ApiClient api;
   final SessionStore session;
+  final SyncService syncService;
   final AuthViewModel auth;
   final HouseViewModel houses;
+  final SyncViewModel sync;
 
-  // set up storage and client
+  // open local storage and database
   static Future<AppServices> start() async {
     // load saved session
     final SessionStore session = SessionStore();
@@ -31,6 +46,11 @@ class AppServices {
 
     // api client with token
     final ApiClient api = ApiClient()..useToken(() => session.token);
+    // open local database
+    final AppDatabase database = await AppDatabase.open();
+    final OutboxDao outbox = OutboxDao(database);
+    final SyncedStore store = SyncedStore(database, outbox);
+    final SyncMetaDao meta = SyncMetaDao(database);
 
     // build repositories
     final AuthRepository authRepository = AuthRepository(
@@ -41,13 +61,34 @@ class AppServices {
       api: HousesApi(api),
       session: session,
     );
+    // sync service setup
+    final SyncService syncService = SyncService(
+      api: api,
+      outbox: outbox,
+      store: store,
+      meta: meta,
+    );
 
+    // build view models
+    final AuthViewModel auth = AuthViewModel(authRepository);
+    final HouseViewModel houses = HouseViewModel(houseRepository);
+    // sync view model
+    final SyncViewModel sync = SyncViewModel(
+      service: syncService,
+      outbox: outbox,
+      connectivity: ConnectivityWatcher(),
+    );
     // create the viewmodels
     return AppServices._(
+      // pass database
+      database: database,
       api: api,
       session: session,
-      auth: AuthViewModel(authRepository),
-      houses: HouseViewModel(houseRepository),
+      // pass sync and view models
+      syncService: syncService,
+      auth: auth,
+      houses: houses,
+      sync: sync,
     );
   }
 
@@ -56,10 +97,21 @@ class AppServices {
     // restore login and load houses
     await auth.restore();
     await houses.load();
+    // follow selected house changes
+    houses.addListener(_syncSelectedHouse);
+    await sync.start();
+    await sync.useHouse(houses.selectedHouseId);
+  }
+  // sync the selected house
+  void _syncSelectedHouse() {
+    sync.useHouse(houses.selectedHouseId);
   }
 
   // clean up viewmodels
   void dispose() {
+    // stop listening and syncing
+    houses.removeListener(_syncSelectedHouse);
+    sync.dispose();
     houses.dispose();
     auth.dispose();
   }
