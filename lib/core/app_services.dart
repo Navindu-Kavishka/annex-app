@@ -1,5 +1,6 @@
 import '../data/local/app_database.dart';
 import '../data/local/outbox_dao.dart';
+import '../data/local/shopping_dao.dart';
 import '../data/local/sync_meta_dao.dart';
 import '../data/local/synced_store.dart';
 import '../data/remote/api_client.dart';
@@ -7,11 +8,13 @@ import '../data/remote/auth_api.dart';
 import '../data/remote/houses_api.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/house_repository.dart';
+import '../data/repositories/shopping_repository.dart';
 import '../services/connectivity_watcher.dart';
 import '../services/session_store.dart';
 import '../services/sync_service.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/house_view_model.dart';
+import '../viewmodels/shopping_view_model.dart';
 import '../viewmodels/sync_view_model.dart';
 
 // build app dependencies
@@ -26,6 +29,7 @@ class AppServices {
     required this.auth,
     required this.houses,
     required this.sync,
+    required this.shopping,
   });
 
   // local database
@@ -37,6 +41,8 @@ class AppServices {
   final AuthViewModel auth;
   final HouseViewModel houses;
   final SyncViewModel sync;
+  // shopping list view model
+  final ShoppingViewModel shopping;
 
   // open local storage and database
   static Future<AppServices> start() async {
@@ -61,6 +67,12 @@ class AppServices {
       api: HousesApi(api),
       session: session,
     );
+    // shopping repository setup
+    final ShoppingRepository shoppingRepository = ShoppingRepository(
+      store: store,
+      dao: ShoppingDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
     // sync service setup
     final SyncService syncService = SyncService(
       api: api,
@@ -78,6 +90,12 @@ class AppServices {
       outbox: outbox,
       connectivity: ConnectivityWatcher(),
     );
+    // shopping view model setup
+    final ShoppingViewModel shopping = ShoppingViewModel(
+      repository: shoppingRepository,
+      houses: houses,
+      sync: sync,
+    );
     // create the viewmodels
     return AppServices._(
       // pass database
@@ -89,6 +107,7 @@ class AppServices {
       auth: auth,
       houses: houses,
       sync: sync,
+      shopping: shopping,
     );
   }
 
@@ -102,6 +121,7 @@ class AppServices {
     await sync.start();
     await sync.useHouse(houses.selectedHouseId);
   }
+
   // sync the selected house
   void _syncSelectedHouse() {
     sync.useHouse(houses.selectedHouseId);
@@ -112,6 +132,8 @@ class AppServices {
     // stop listening and syncing
     houses.removeListener(_syncSelectedHouse);
     sync.dispose();
+    // dispose shopping view model
+    shopping.dispose();
     houses.dispose();
     auth.dispose();
   }
