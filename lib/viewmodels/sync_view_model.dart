@@ -49,7 +49,7 @@ class SyncViewModel extends ChangeNotifier {
     _subscription = _connectivity.onStatusChange.listen((bool online) {
       _online = online;
       notifyListeners();
-      if (online) syncNow();
+      if (online) _syncWhenBack();
     });
     // listen to sync service
     _service.addListener(_readService);
@@ -62,6 +62,15 @@ class SyncViewModel extends ChangeNotifier {
     if (_houseId == houseId) return;
     _houseId = houseId;
     if (houseId != null) await syncNow();
+  }
+
+  // retry while the network settles
+  Future<void> _syncWhenBack() async {
+    for (int attempt = 0; attempt < 3; attempt++) {
+      await syncNow();
+      if (_errorMessage == null) return;
+      await Future<void>.delayed(const Duration(seconds: 3));
+    }
   }
 
   // run sync now
