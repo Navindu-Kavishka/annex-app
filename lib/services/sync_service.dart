@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/constants.dart';
+
 import '../data/local/outbox_dao.dart';
+import '../data/local/sync_meta_dao.dart';
 import '../data/local/synced_store.dart';
 import '../data/local/synced_tables.dart';
 import '../data/remote/api_client.dart';
@@ -61,19 +64,54 @@ class SyncService extends ChangeNotifier {
     required ApiClient api,
     required OutboxDao outbox,
     required SyncedStore store,
+    required SyncMetaDao meta,
   })  : _api = api,
         _outbox = outbox,
-        _store = store;
+        _store = store,
+        _meta = meta;
 
   // dependencies
   final ApiClient _api;
   final OutboxDao _outbox;
   final SyncedStore _store;
+  // sync metadata store
+  final SyncMetaDao _meta;
+
+  // syncing state flag
+  bool _isSyncing = false;
 
   // last notice for the user
   SyncNotice? _lastNotice;
 
+  bool get isSyncing => _isSyncing;
+
   SyncNotice? get lastNotice => _lastNotice;
+  // last sync time
+  Future<DateTime?> lastSyncedAt() => _meta.readDate(SyncKeys.lastSyncAt);
+  Future<SyncResult> syncNow(String houseId) async {
+    // skip if already syncing
+    if (_isSyncing) return const SyncResult();
+    _isSyncing = true;
+    notifyListeners();
+    try {
+      // send then pull changes
+      final SyncResult sent = await sendPendingChanges(houseId);
+      final SyncResult pulled = await pullLatestChanges(houseId);
+      // combine both results
+      return SyncResult(
+        sent: sent.sent,
+        pulled: pulled.pulled,
+        conflicts: sent.conflicts,
+        dropped: sent.dropped,
+        failed: sent.failed + pulled.failed,
+        error: sent.error ?? pulled.error,
+      );
+    } finally {
+      // reset syncing state
+      _isSyncing = false;
+      notifyListeners();
+    }
+  }
 
   // send outbox oldest first
   Future<SyncResult> sendPendingChanges(String houseId) async {
@@ -160,6 +198,43 @@ class SyncService extends ChangeNotifier {
       failed: failed,
       error: error,
     );
+  }
+
+  // pull server changes since last sync
+  Future<SyncResult> pullLatestChanges(String houseId) async {
+    // build since query
+    final String? since = await _meta.read(SyncKeys.lastSyncAt);
+    final Map<String, dynamic> query = <String, dynamic>{};
+    if (since != null) query['since'] = since;
+    try {
+      // fetch server changes
+      final Map<String, dynamic> changes = await _api.getObject(
+        '/houses/$houseId/changes',
+        query: query,
+      );
+      int pulled = 0;
+      // loop over synced tables
+      for (final SyncedTable table in SyncedTables.all) {
+        final Object? list = changes[table.jsonKey];
+        if (list is! List) continue;
+        // keep pending local row
+        final Set<String> pending = await _outbox.queuedIds(table.name);
+        // save rows from server
+        for (final Object? item in list) {
+          if (item is! Map) continue;
+          final Map<String, dynamic> json = Map<String, dynamic>.from(item);
+          if (pending.contains(json['id'])) continue;
+          await _store.upsertFromServer(table, json);
+          pulled++;
+        }
+      }
+      // remember last sync time
+      final String? serverTime = changes['serverTime'] as String?;
+      if (serverTime != null) await _meta.write(SyncKeys.lastSyncAt, serverTime);
+      return SyncResult(pulled: pulled);
+    } on ApiException catch (problem) {
+      return SyncResult(failed: 1, error: problem.message);
+    }
   }
 
   // show notice to user
