@@ -73,7 +73,7 @@ class OutboxDao {
     final DatabaseExecutor db = executor ?? _db.db;
     final List<Map<String, Object?>> last = await db.query(
       'outbox',
-      columns: <String>['id', 'op'],
+      columns: <String>['id', 'op', 'attempts'],
       where: 'entity = ? AND entity_id = ?',
       whereArgs: <Object?>[entity, entityId],
       orderBy: 'id DESC',
@@ -84,9 +84,11 @@ class OutboxDao {
     if (last.isNotEmpty) {
       final int lastId = last.first['id'] as int;
       final String lastOp = last.first['op'] as String;
+      // a tried create may already be on the server
+      final bool createSent = (last.first['attempts'] as int) > 0;
 
       // merge create and edit
-      if (lastOp == OutboxOp.create && op == OutboxOp.update) {
+      if (lastOp == OutboxOp.create && !createSent && op == OutboxOp.update) {
         await db.update(
           'outbox',
           <String, Object?>{'payload': jsonEncode(payload)},
@@ -97,7 +99,7 @@ class OutboxDao {
       }
 
       // drop create then delete
-      if (lastOp == OutboxOp.create && op == OutboxOp.delete) {
+      if (lastOp == OutboxOp.create && !createSent && op == OutboxOp.delete) {
         await db.delete(
           'outbox',
           where: 'entity = ? AND entity_id = ?',
