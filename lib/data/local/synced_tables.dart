@@ -1,4 +1,5 @@
 import '../../models/expense.dart';
+import '../../models/member.dart';
 import '../../models/shopping_item.dart';
 
 // row conversion function types
@@ -52,8 +53,21 @@ class SyncedTables {
     toJson: (Map<String, Object?> row) => Expense.fromRow(row).toJson(),
   );
 
-  // add remaining house tables
-  static final List<SyncedTable> all = <SyncedTable>[shoppingItems, expenses];
+  // members table sync setup
+  static final SyncedTable members = SyncedTable(
+    name: 'members',
+    apiPath: 'members',
+    jsonKey: 'members',
+    // convert member json and rows
+    toRow: (Map<String, dynamic> json) => Member.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => Member.fromRow(row).toJson(),
+  );
+  // list remaining tables
+  static final List<SyncedTable> all = <SyncedTable>[
+    shoppingItems,
+    expenses,
+    members,
+  ];
 
   // find table by name
   static SyncedTable? byName(String name) {
