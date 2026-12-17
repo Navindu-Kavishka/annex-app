@@ -6,6 +6,7 @@ import '../viewmodels/house_view_model.dart';
 import '../views/screens/app_shell.dart';
 import '../views/screens/auth/login_screen.dart';
 import '../views/screens/auth/register_screen.dart';
+import '../views/screens/bills/bills_screen.dart';
 import '../views/screens/coming_soon_screen.dart';
 import '../views/screens/home/home_screen.dart';
 import '../views/screens/house/choose_house_screen.dart';
@@ -54,13 +55,7 @@ GoRouter buildRouter({
           // bills tab placeholder
           StatefulShellBranch(
             routes: <RouteBase>[
-              GoRoute(
-                path: '/bills',
-                builder: (_, _) => const ComingSoonScreen(
-                  title: 'Bills',
-                  message: 'Expenses, splits and balances arrive in Phase 4.',
-                ),
-              ),
+              GoRoute(path: '/bills', builder: (_, _) => const BillsScreen()),
             ],
           ),
           // chores tab placeholder
