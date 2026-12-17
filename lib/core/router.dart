@@ -6,6 +6,7 @@ import '../viewmodels/house_view_model.dart';
 import '../views/screens/app_shell.dart';
 import '../views/screens/auth/login_screen.dart';
 import '../views/screens/auth/register_screen.dart';
+import '../views/screens/bills/balances_screen.dart';
 import '../views/screens/bills/bill_form_screen.dart';
 import '../views/screens/bills/bills_screen.dart';
 import '../views/screens/coming_soon_screen.dart';
@@ -76,6 +77,7 @@ GoRouter buildRouter({
                   ),
                 ],
               ),
+              GoRoute(path: '/balances', builder: (_, _) => const BalancesScreen()),
             ],
           ),
           // chores tab placeholder

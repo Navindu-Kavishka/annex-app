@@ -87,7 +87,16 @@ class _BillsScreenState extends State<BillsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bills'),
-        actions: const <Widget>[SyncStatusBadge()],
+        actions: <Widget>[
+          // balances button
+          IconButton(
+            tooltip: 'Balances',
+            icon: const Icon(Icons.balance),
+            onPressed: () => context.push('/balances'),
+          ),
+          // sync status badge
+          const SyncStatusBadge(),
+        ],
       ),
       // add bill button
       floatingActionButton: FloatingActionButton.extended(

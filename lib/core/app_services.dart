@@ -2,6 +2,7 @@ import '../data/local/app_database.dart';
 import '../data/local/expense_dao.dart';
 import '../data/local/member_dao.dart';
 import '../data/local/outbox_dao.dart';
+import '../data/local/settlement_dao.dart';
 import '../data/local/shopping_dao.dart';
 import '../data/local/sync_meta_dao.dart';
 import '../data/local/synced_store.dart';
@@ -12,11 +13,13 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/house_repository.dart';
 import '../data/repositories/member_repository.dart';
+import '../data/repositories/settlement_repository.dart';
 import '../data/repositories/shopping_repository.dart';
 import '../services/connectivity_watcher.dart';
 import '../services/session_store.dart';
 import '../services/sync_service.dart';
 import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/balance_view_model.dart';
 import '../viewmodels/expense_view_model.dart';
 import '../viewmodels/house_view_model.dart';
 import '../viewmodels/members_view_model.dart';
@@ -37,6 +40,7 @@ class AppServices {
     required this.sync,
     required this.members,
     required this.bills,
+    required this.balances,
     required this.shopping,
   });
 
@@ -51,6 +55,7 @@ class AppServices {
   final SyncViewModel sync;
   final MembersViewModel members;
   final ExpenseViewModel bills;
+  final BalanceViewModel balances;
   // shopping list view model
   final ShoppingViewModel shopping;
 
@@ -87,6 +92,12 @@ class AppServices {
       dao: ExpenseDao(store),
       currentUserId: () => authRepository.currentUser?.id ?? '',
     );
+    // settlement repository
+    final SettlementRepository settlementRepository = SettlementRepository(
+      store: store,
+      dao: SettlementDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
     // shopping repository setup
     final ShoppingRepository shoppingRepository = ShoppingRepository(
       store: store,
@@ -121,6 +132,14 @@ class AppServices {
       houses: houses,
       sync: sync,
     );
+    // balances view model
+    final BalanceViewModel balances = BalanceViewModel(
+      expenses: expenseRepository,
+      settlements: settlementRepository,
+      members: memberRepository,
+      houses: houses,
+      sync: sync,
+    );
     // shopping view model setup
     final ShoppingViewModel shopping = ShoppingViewModel(
       repository: shoppingRepository,
@@ -140,6 +159,7 @@ class AppServices {
       sync: sync,
       members: members,
       bills: bills,
+      balances: balances,
       shopping: shopping,
     );
   }
@@ -154,6 +174,7 @@ class AppServices {
     await sync.start();
     await sync.useHouse(houses.selectedHouseId);
     await members.load();
+    await balances.load();
   }
 
   // sync the selected house
@@ -168,6 +189,7 @@ class AppServices {
     sync.dispose();
     members.dispose();
     bills.dispose();
+    balances.dispose();
     // dispose shopping view model
     shopping.dispose();
     houses.dispose();
