@@ -2,6 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../viewmodels/balance_view_model.dart';
+import '../../viewmodels/chore_view_model.dart';
+import '../../viewmodels/expense_view_model.dart';
+import '../../viewmodels/issue_view_model.dart';
+import '../../viewmodels/members_view_model.dart';
 import '../../viewmodels/sync_view_model.dart';
 import '../widgets/offline_banner.dart';
 // build tab frame with sync notices
@@ -19,6 +24,7 @@ class AppShell extends StatefulWidget {
 // app shell state
 class _AppShellState extends State<AppShell> {
   SyncViewModel? _sync;
+  int _epoch = 0;
   // listen to sync view model
   @override
   void didChangeDependencies() {
@@ -31,6 +37,11 @@ class _AppShellState extends State<AppShell> {
   // show snackbar after frame
   void _onSyncChanged() {
     final SyncViewModel? sync = _sync;
+    // reload data after new sync
+    if (sync != null && sync.epoch != _epoch) {
+      _epoch = sync.epoch;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reloadData());
+    }
     final String? message = sync?.message;
     if (sync == null || message == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -47,6 +58,24 @@ class _AppShellState extends State<AppShell> {
     _sync?.removeListener(_onSyncChanged);
     super.dispose();
   }
+
+  // reload lists after sync
+  Future<void> _reloadData() async {
+    // stop if screen is gone
+    if (!mounted) return;
+    final MembersViewModel members = context.read<MembersViewModel>();
+    final ExpenseViewModel bills = context.read<ExpenseViewModel>();
+    final ChoreViewModel chores = context.read<ChoreViewModel>();
+    final IssueViewModel issues = context.read<IssueViewModel>();
+    final BalanceViewModel balances = context.read<BalanceViewModel>();
+    // reload every list from sqlite
+    await members.load();
+    await bills.load();
+    await chores.load();
+    await issues.load();
+    await balances.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     // tab navigation shell
