@@ -11,7 +11,10 @@ import '../../../viewmodels/members_view_model.dart';
 
 // add bill form
 class BillFormScreen extends StatefulWidget {
-  const BillFormScreen({super.key});
+  // constructor with optional bill id
+  const BillFormScreen({super.key, this.billId});
+  // load bill for editing
+  final String? billId;
 
   @override
   State<BillFormScreen> createState() => _BillFormScreenState();
@@ -53,6 +56,25 @@ class _BillFormScreenState extends State<BillFormScreen> {
     _formFilled = true;
     _selected = members.members.map((Member member) => member.userId).toSet();
     _paidBy = auth.user?.id ?? members.members.first.userId;
+  }
+  // fill fields from bill
+  void _fillFormFromBill(Expense bill) {
+    _formFilled = true;
+    // fill basic bill fields
+    _title.text = bill.title;
+    _amount.text = (bill.amountCents / Money.centsPerRupee).toStringAsFixed(2);
+    _note.text = bill.note;
+    _category = bill.category;
+    _splitType = bill.splitType;
+    _paidBy = bill.paidBy;
+    _date = bill.date.toLocal();
+    // select people in the split
+    _selected = bill.shares.map((ExpenseShare share) => share.userId).toSet();
+    for (final ExpenseShare share in bill.shares) {
+      _custom
+          .putIfAbsent(share.userId, TextEditingController.new)
+          .text = (share.amountCents / Money.centsPerRupee).toStringAsFixed(2);
+    }
   }
 
   // total in cents
@@ -123,17 +145,35 @@ class _BillFormScreenState extends State<BillFormScreen> {
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final ExpenseViewModel bills = context.read<ExpenseViewModel>();
+    // find bill being edited
+    final String? billId = widget.billId;
+    final Expense? existing = billId == null ? null : bills.byId(billId);
     setState(() => _saving = true);
-    await bills.addBill(
-      title: _title.text,
-      category: _category,
-      amountCents: _totalCents,
-      paidBy: _paidBy!,
-      date: _date,
-      splitType: _splitType,
-      shares: _shares,
-      note: _note.text,
-    );
+    // add new bill
+    if (existing == null) {
+      await bills.addBill(
+        title: _title.text,
+        category: _category,
+        amountCents: _totalCents,
+        paidBy: _paidBy!,
+        date: _date,
+        splitType: _splitType,
+        shares: _shares,
+        note: _note.text,
+      );
+    } else {
+      await bills.editBill(
+        existing,
+        title: _title.text,
+        category: _category,
+        amountCents: _totalCents,
+        paidBy: _paidBy!,
+        date: _date,
+        splitType: _splitType,
+        shares: _shares,
+        note: _note.text,
+      );
+    }
     if (!mounted) return;
     Navigator.of(context).pop();
   }
@@ -143,26 +183,49 @@ class _BillFormScreenState extends State<BillFormScreen> {
   Widget build(BuildContext context) {
     final MembersViewModel members = context.watch<MembersViewModel>();
     final AuthViewModel auth = context.watch<AuthViewModel>();
+    final ExpenseViewModel bills = context.watch<ExpenseViewModel>();
     final ThemeData theme = Theme.of(context);
+    // edit or new mode
+    final String? billId = widget.billId;
+    final Expense? existing = billId == null ? null : bills.byId(billId);
+    final bool editing = billId != null;
+    final String title = editing ? 'Edit bill' : 'New bill';
 
     // fill form after first frame
-    if (!_formFilled && members.members.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _formFilled) return;
-        setState(() => _fillForm(members, auth));
-      });
+    // fill form once
+    if (!_formFilled) {
+      if (editing && existing != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _formFilled) return;
+          setState(() => _fillFormFromBill(existing));
+        });
+      } else if (!editing && members.members.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _formFilled) return;
+          setState(() => _fillForm(members, auth));
+        });
+      }
     }
 
     // loading while members load
     if (!_formFilled) {
       return Scaffold(
-        appBar: AppBar(title: const Text('New bill')),
-        body: const Center(child: CircularProgressIndicator()),
+        appBar: AppBar(title: Text(title)),
+        // missing bill or loading
+        body: Center(
+          child: existing == null && editing && !bills.loading
+              ? const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Text('This bill is not on this phone any more.'),
+                )
+              : const CircularProgressIndicator(),
+        ),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New bill')),
+      // screen title
+      appBar: AppBar(title: Text(title)),
       body: Form(
         key: _formKey,
         child: ListView(

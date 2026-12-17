@@ -42,6 +42,14 @@ class ExpenseViewModel extends ChangeNotifier {
 
   // check unsynced bill
   bool isPending(String id) => _pendingIds.contains(id);
+  // load bill by id
+  Expense? byId(String id) {
+    // find bill with matching id
+    for (final Expense bill in _all) {
+      if (bill.id == id) return bill;
+    }
+    return null;
+  }
 
   // get visible bills
   List<Expense> get bills {

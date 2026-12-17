@@ -66,6 +66,14 @@ GoRouter buildRouter({
                     path: 'new',
                     builder: (_, _) => const BillFormScreen(),
                   ),
+                  // edit bill route
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, GoRouterState state) => BillFormScreen(
+                      // pass bill id from path
+                      billId: state.pathParameters['id'],
+                    ),
+                  ),
                 ],
               ),
             ],

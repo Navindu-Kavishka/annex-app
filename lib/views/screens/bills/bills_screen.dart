@@ -48,6 +48,32 @@ class _BillsScreenState extends State<BillsScreen> {
     await members.load();
     await bills.load();
   }
+  // confirm bill delete
+  Future<void> _confirmDelete(ExpenseViewModel bills, Expense bill) async {
+    final bool confirmed = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext dialogContext) => AlertDialog(
+            title: const Text('Delete this bill?'),
+            content: Text('"${bill.title}" will be removed from the house totals.'),
+            actions: <Widget>[
+              // keep button
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Keep it'),
+              ),
+              // delete button
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    // stop if cancelled
+    if (!confirmed) return;
+    await bills.removeBill(bill);
+  }
 
   // build the screen
   @override
@@ -173,6 +199,7 @@ class _BillsScreenState extends State<BillsScreen> {
                             final Expense bill = bills.bills[index];
                             // single bill row
                             return ListTile(
+                              onTap: () => context.push('/bills/${bill.id}'),
                               leading: CircleAvatar(
                                 backgroundColor: theme.colorScheme.secondaryContainer,
                                 child: Icon(
@@ -202,6 +229,30 @@ class _BillsScreenState extends State<BillsScreen> {
                                   Text(
                                     Money.format(bill.amountCents),
                                     style: theme.textTheme.titleSmall,
+                                  ),
+                                  // bill actions menu
+                                  PopupMenuButton<String>(
+                                    tooltip: 'Bill actions',
+                                    onSelected: (String action) {
+                                      // open edit or confirm delete
+                                      if (action == 'edit') {
+                                        context.push('/bills/${bill.id}');
+                                      } else {
+                                        _confirmDelete(bills, bill);
+                                      }
+                                    },
+                                    // edit and delete options
+                                    itemBuilder: (BuildContext context) =>
+                                        const <PopupMenuEntry<String>>[
+                                      PopupMenuItem<String>(
+                                        value: 'edit',
+                                        child: Text('Edit'),
+                                      ),
+                                      PopupMenuItem<String>(
+                                        value: 'delete',
+                                        child: Text('Delete'),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
