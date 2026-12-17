@@ -9,7 +9,7 @@ class AppDatabase {
 
   // schema version and file name
   // bump schema version
-  static const int schemaVersion = 6;
+  static const int schemaVersion = 7;
   static const String fileName = 'annex.db';
 
   // open database file
@@ -188,6 +188,28 @@ class AppDatabase {
       // index chore logs by chore
       await db.execute(
         'CREATE INDEX idx_chore_logs_house ON chore_logs (house_id, chore_id)',
+      );
+    }
+    // upgrade to version 7
+    if (oldVersion < 7) {
+      // version 7 punch list table
+      await db.execute('''
+        CREATE TABLE issues (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          description TEXT NOT NULL DEFAULT '',
+          priority TEXT NOT NULL DEFAULT 'medium',
+          status TEXT NOT NULL DEFAULT 'open',
+          reported_by TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index issues by house
+      await db.execute(
+        'CREATE INDEX idx_issues_house ON issues (house_id, deleted, status)',
       );
     }
   }

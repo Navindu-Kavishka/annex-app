@@ -1,6 +1,7 @@
 import '../data/local/app_database.dart';
 import '../data/local/chore_dao.dart';
 import '../data/local/expense_dao.dart';
+import '../data/local/issue_dao.dart';
 import '../data/local/member_dao.dart';
 import '../data/local/outbox_dao.dart';
 import '../data/local/settlement_dao.dart';
@@ -14,6 +15,7 @@ import '../data/repositories/auth_repository.dart';
 import '../data/repositories/chore_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/house_repository.dart';
+import '../data/repositories/issue_repository.dart';
 import '../data/repositories/member_repository.dart';
 import '../data/repositories/settlement_repository.dart';
 import '../data/repositories/shopping_repository.dart';
@@ -25,6 +27,7 @@ import '../viewmodels/balance_view_model.dart';
 import '../viewmodels/chore_view_model.dart';
 import '../viewmodels/expense_view_model.dart';
 import '../viewmodels/house_view_model.dart';
+import '../viewmodels/issue_view_model.dart';
 import '../viewmodels/members_view_model.dart';
 import '../viewmodels/shopping_view_model.dart';
 import '../viewmodels/sync_view_model.dart';
@@ -45,6 +48,7 @@ class AppServices {
     required this.bills,
     required this.balances,
     required this.chores,
+    required this.issues,
     required this.shopping,
   });
 
@@ -61,6 +65,7 @@ class AppServices {
   final ExpenseViewModel bills;
   final BalanceViewModel balances;
   final ChoreViewModel chores;
+  final IssueViewModel issues;
   // shopping list view model
   final ShoppingViewModel shopping;
 
@@ -107,6 +112,12 @@ class AppServices {
     final ChoreRepository choreRepository = ChoreRepository(
       store: store,
       dao: ChoreDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
+    // issue repository setup
+    final IssueRepository issueRepository = IssueRepository(
+      store: store,
+      dao: IssueDao(store),
       currentUserId: () => authRepository.currentUser?.id ?? '',
     );
     // shopping repository setup
@@ -157,6 +168,12 @@ class AppServices {
       houses: houses,
       sync: sync,
     );
+    // issue view model
+    final IssueViewModel issues = IssueViewModel(
+      repository: issueRepository,
+      houses: houses,
+      sync: sync,
+    );
     // shopping view model setup
     final ShoppingViewModel shopping = ShoppingViewModel(
       repository: shoppingRepository,
@@ -178,6 +195,7 @@ class AppServices {
       bills: bills,
       balances: balances,
       chores: chores,
+      issues: issues,
       shopping: shopping,
     );
   }
@@ -194,6 +212,7 @@ class AppServices {
     await members.load();
     await balances.load();
     await chores.load();
+    await issues.load();
   }
 
   // sync the selected house
@@ -210,6 +229,7 @@ class AppServices {
     bills.dispose();
     balances.dispose();
     chores.dispose();
+    issues.dispose();
     // dispose shopping view model
     shopping.dispose();
     houses.dispose();

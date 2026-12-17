@@ -13,6 +13,8 @@ import '../views/screens/chores/chore_form_screen.dart';
 import '../views/screens/chores/chores_screen.dart';
 import '../views/screens/home/home_screen.dart';
 import '../views/screens/house/choose_house_screen.dart';
+import '../views/screens/issues/issue_form_screen.dart';
+import '../views/screens/issues/issues_screen.dart';
 import '../views/screens/more/more_screen.dart';
 import '../views/screens/shopping/shopping_screen.dart';
 
@@ -53,6 +55,25 @@ GoRouter buildRouter({
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+              // issues list route
+              GoRoute(
+                path: '/issues',
+                builder: (_, _) => const IssuesScreen(),
+                routes: <RouteBase>[
+                  // report new issue
+                  GoRoute(
+                    path: 'new',
+                    builder: (_, _) => const IssueFormScreen(),
+                  ),
+                  // edit existing issue
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, GoRouterState state) => IssueFormScreen(
+                      issueId: state.pathParameters['id'],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           // bills tab placeholder
