@@ -64,6 +64,10 @@ class MembersViewModel extends ChangeNotifier {
     return parts.isEmpty ? name : parts.first;
   }
 
+  // short names for ids
+  List<String> namesOf(List<String> userIds) =>
+      userIds.map(shortNameOf).toList();
+
   // get avatar initial
   String initialsOf(String userId) {
     final String name = nameOf(userId);

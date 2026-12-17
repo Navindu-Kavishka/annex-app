@@ -1,3 +1,4 @@
+import '../../models/chore.dart';
 import '../../models/expense.dart';
 import '../../models/member.dart';
 import '../../models/settlement.dart';
@@ -70,13 +71,33 @@ class SyncedTables {
     toRow: (Map<String, dynamic> json) => Settlement.fromJson(json).toRow(),
     toJson: (Map<String, Object?> row) => Settlement.fromRow(row).toJson(),
   );
-  // list remaining tables
+  static final SyncedTable chores = SyncedTable(
+    name: 'chores',
+    apiPath: 'chores',
+    jsonKey: 'chores',
+    // convert chore json and rows
+    toRow: (Map<String, dynamic> json) => Chore.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => Chore.fromRow(row).toJson(),
+  );
+  // read-only chore logs
+  static final SyncedTable choreLogs = SyncedTable(
+    name: 'chore_logs',
+    apiPath: 'chores',
+    jsonKey: 'choreLogs',
+    // convert chore log json and rows
+    toRow: (Map<String, dynamic> json) => ChoreLog.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => ChoreLog.fromRow(row).toJson(),
+  );
+  // append issues table
   static final List<SyncedTable> all = <SyncedTable>[
     shoppingItems,
     expenses,
     members,
     // register settlements table
     settlements,
+    // register chore tables
+    chores,
+    choreLogs,
   ];
 
   // find table by name

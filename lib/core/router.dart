@@ -9,7 +9,8 @@ import '../views/screens/auth/register_screen.dart';
 import '../views/screens/bills/balances_screen.dart';
 import '../views/screens/bills/bill_form_screen.dart';
 import '../views/screens/bills/bills_screen.dart';
-import '../views/screens/coming_soon_screen.dart';
+import '../views/screens/chores/chore_form_screen.dart';
+import '../views/screens/chores/chores_screen.dart';
 import '../views/screens/home/home_screen.dart';
 import '../views/screens/house/choose_house_screen.dart';
 import '../views/screens/more/more_screen.dart';
@@ -85,10 +86,22 @@ GoRouter buildRouter({
             routes: <RouteBase>[
               GoRoute(
                 path: '/chores',
-                builder: (_, _) => const ComingSoonScreen(
-                  title: 'Chores',
-                  message: 'The chore wheel and the rotation arrive in Phase 4.',
-                ),
+                // chores list screen
+                builder: (_, _) => const ChoresScreen(),
+                routes: <RouteBase>[
+                  // new chore form
+                  GoRoute(
+                    path: 'new',
+                    builder: (_, _) => const ChoreFormScreen(),
+                  ),
+                  // edit chore by id
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, GoRouterState state) => ChoreFormScreen(
+                      choreId: state.pathParameters['id'],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
