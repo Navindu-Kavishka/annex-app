@@ -9,7 +9,7 @@ class AppDatabase {
 
   // schema version and file name
   // bump schema version
-  static const int schemaVersion = 4;
+  static const int schemaVersion = 5;
   static const String fileName = 'annex.db';
 
   // open database file
@@ -124,6 +124,29 @@ class AppDatabase {
       // index members by house
       await db.execute(
         'CREATE INDEX idx_members_house ON members (house_id, deleted)',
+      );
+    }
+    // version 5 migration
+    if (oldVersion < 5) {
+      // store settlements
+      await db.execute('''
+        CREATE TABLE settlements (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          from_user_id TEXT NOT NULL,
+          to_user_id TEXT NOT NULL,
+          amount_cents INTEGER NOT NULL,
+          date TEXT NOT NULL,
+          note TEXT NOT NULL DEFAULT '',
+          created_by TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index settlements by house
+      await db.execute(
+        'CREATE INDEX idx_settlements_house ON settlements (house_id, deleted)',
       );
     }
   }
