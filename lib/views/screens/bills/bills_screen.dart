@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -61,6 +62,12 @@ class _BillsScreenState extends State<BillsScreen> {
       appBar: AppBar(
         title: const Text('Bills'),
         actions: const <Widget>[SyncStatusBadge()],
+      ),
+      // add bill button
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/bills/new'),
+        icon: const Icon(Icons.add),
+        label: const Text('Add bill'),
       ),
       body: Column(
         children: <Widget>[
