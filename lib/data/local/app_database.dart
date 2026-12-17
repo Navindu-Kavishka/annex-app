@@ -9,7 +9,7 @@ class AppDatabase {
 
   // schema version and file name
   // bump schema version
-  static const int schemaVersion = 5;
+  static const int schemaVersion = 6;
   static const String fileName = 'annex.db';
 
   // open database file
@@ -147,6 +147,47 @@ class AppDatabase {
       // index settlements by house
       await db.execute(
         'CREATE INDEX idx_settlements_house ON settlements (house_id, deleted)',
+      );
+    }
+    // version 6 migration
+    if (oldVersion < 6) {
+      // version 6 chore wheel
+      await db.execute('''
+        CREATE TABLE chores (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          frequency TEXT NOT NULL DEFAULT 'weekly',
+          rotation TEXT NOT NULL DEFAULT '[]',
+          current_index INTEGER NOT NULL DEFAULT 0,
+          last_done_by TEXT,
+          last_done_at TEXT,
+          created_by TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index chores by house
+      await db.execute(
+        'CREATE INDEX idx_chores_house ON chores (house_id, deleted)',
+      );
+      // chore logs table
+      await db.execute('''
+        CREATE TABLE chore_logs (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          chore_id TEXT NOT NULL,
+          done_by TEXT NOT NULL,
+          done_at TEXT NOT NULL,
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index chore logs by chore
+      await db.execute(
+        'CREATE INDEX idx_chore_logs_house ON chore_logs (house_id, chore_id)',
       );
     }
   }

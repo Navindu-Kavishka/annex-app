@@ -109,7 +109,10 @@ class SyncedStore {
     );
   }
 
-  // hide record deleted on server
+  // hide deleted record locally
+  Future<void> writeLocal(SyncedTable table, Map<String, dynamic> json) =>
+      upsertFromServer(table, json);
+
   Future<void> markDeletedLocally(SyncedTable table, String id) async {
     // hide deleted row
     await _db.db.update(
