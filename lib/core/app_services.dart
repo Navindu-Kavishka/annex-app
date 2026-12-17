@@ -1,4 +1,5 @@
 import '../data/local/app_database.dart';
+import '../data/local/chore_dao.dart';
 import '../data/local/expense_dao.dart';
 import '../data/local/member_dao.dart';
 import '../data/local/outbox_dao.dart';
@@ -10,6 +11,7 @@ import '../data/remote/api_client.dart';
 import '../data/remote/auth_api.dart';
 import '../data/remote/houses_api.dart';
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/chore_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/house_repository.dart';
 import '../data/repositories/member_repository.dart';
@@ -20,6 +22,7 @@ import '../services/session_store.dart';
 import '../services/sync_service.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/balance_view_model.dart';
+import '../viewmodels/chore_view_model.dart';
 import '../viewmodels/expense_view_model.dart';
 import '../viewmodels/house_view_model.dart';
 import '../viewmodels/members_view_model.dart';
@@ -41,6 +44,7 @@ class AppServices {
     required this.members,
     required this.bills,
     required this.balances,
+    required this.chores,
     required this.shopping,
   });
 
@@ -56,6 +60,7 @@ class AppServices {
   final MembersViewModel members;
   final ExpenseViewModel bills;
   final BalanceViewModel balances;
+  final ChoreViewModel chores;
   // shopping list view model
   final ShoppingViewModel shopping;
 
@@ -96,6 +101,12 @@ class AppServices {
     final SettlementRepository settlementRepository = SettlementRepository(
       store: store,
       dao: SettlementDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
+    // chore repository setup
+    final ChoreRepository choreRepository = ChoreRepository(
+      store: store,
+      dao: ChoreDao(store),
       currentUserId: () => authRepository.currentUser?.id ?? '',
     );
     // shopping repository setup
@@ -140,6 +151,12 @@ class AppServices {
       houses: houses,
       sync: sync,
     );
+    // chore view model
+    final ChoreViewModel chores = ChoreViewModel(
+      repository: choreRepository,
+      houses: houses,
+      sync: sync,
+    );
     // shopping view model setup
     final ShoppingViewModel shopping = ShoppingViewModel(
       repository: shoppingRepository,
@@ -160,6 +177,7 @@ class AppServices {
       members: members,
       bills: bills,
       balances: balances,
+      chores: chores,
       shopping: shopping,
     );
   }
@@ -175,6 +193,7 @@ class AppServices {
     await sync.useHouse(houses.selectedHouseId);
     await members.load();
     await balances.load();
+    await chores.load();
   }
 
   // sync the selected house
@@ -190,6 +209,7 @@ class AppServices {
     members.dispose();
     bills.dispose();
     balances.dispose();
+    chores.dispose();
     // dispose shopping view model
     shopping.dispose();
     houses.dispose();
