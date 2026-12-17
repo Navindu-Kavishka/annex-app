@@ -58,6 +58,11 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // run profile update call
+  Future<bool> updateProfile({required String name, String? phone}) {
+    return _runAuthCall(() => _repository.updateProfile(name: name, phone: phone));
+  }
+
   // handle auth call state
   Future<bool> _runAuthCall(Future<AppUser> Function() action) async {
     // mark as busy

@@ -49,6 +49,17 @@ class AuthRepository {
     return _acceptSession(json);
   }
 
+  // save profile and cache locally
+  Future<AppUser> updateProfile({required String name, String? phone}) async {
+    final AppUser user = AppUser.fromJson(
+      await _api.updateProfile(name: name, phone: phone),
+    );
+    // save updated user locally
+    _currentUser = user;
+    await _session.saveUserJson(jsonEncode(user.toJson()));
+    return user;
+  }
+
   // restore session at startup
   Future<AppUser?> restoreSession() async {
     // no token, no session

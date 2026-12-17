@@ -2,9 +2,9 @@ import 'api_client.dart';
 
 // auth endpoints
 class AuthApi {
+  // constructor with api client
   AuthApi(this._client);
 
-  // shared http client
   final ApiClient _client;
 
   // user login
@@ -18,7 +18,7 @@ class AuthApi {
     });
   }
 
-  // user sign up
+  // register new user
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,
@@ -34,6 +34,18 @@ class AuthApi {
     });
   }
 
-  // load current user
+  // get current user
   Future<Map<String, dynamic>> me() => _client.getObject('/auth/me');
+
+  // update profile fields
+  Future<Map<String, dynamic>> updateProfile({
+    required String name,
+    String? phone,
+  }) {
+    // send updated profile
+    return _client.put('/auth/me', body: <String, dynamic>{
+      'name': name.trim(),
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+    });
+  }
 }
