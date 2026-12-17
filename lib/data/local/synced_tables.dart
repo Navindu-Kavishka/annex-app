@@ -1,3 +1,6 @@
+import '../../models/expense.dart';
+import '../../models/member.dart';
+import '../../models/settlement.dart';
 import '../../models/shopping_item.dart';
 
 // row conversion function types
@@ -41,8 +44,40 @@ class SyncedTables {
     toJson: (Map<String, Object?> row) => ShoppingItem.fromRow(row).toJson(),
   );
 
-  // more synced tables later
-  static final List<SyncedTable> all = <SyncedTable>[shoppingItems];
+  // expenses synced table
+  static final SyncedTable expenses = SyncedTable(
+    name: 'expenses',
+    apiPath: 'expenses',
+    jsonKey: 'expenses',
+    // convert between json and row
+    toRow: (Map<String, dynamic> json) => Expense.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => Expense.fromRow(row).toJson(),
+  );
+
+  // members table sync setup
+  static final SyncedTable members = SyncedTable(
+    name: 'members',
+    apiPath: 'members',
+    jsonKey: 'members',
+    // convert member json and rows
+    toRow: (Map<String, dynamic> json) => Member.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => Member.fromRow(row).toJson(),
+  );
+  static final SyncedTable settlements = SyncedTable(
+    name: 'settlements',
+    apiPath: 'settlements',
+    jsonKey: 'settlements',
+    toRow: (Map<String, dynamic> json) => Settlement.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => Settlement.fromRow(row).toJson(),
+  );
+  // list remaining tables
+  static final List<SyncedTable> all = <SyncedTable>[
+    shoppingItems,
+    expenses,
+    members,
+    // register settlements table
+    settlements,
+  ];
 
   // find table by name
   static SyncedTable? byName(String name) {

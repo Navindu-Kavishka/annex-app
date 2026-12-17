@@ -9,7 +9,7 @@ class AppDatabase {
 
   // schema version and file name
   // bump schema version
-  static const int schemaVersion = 2;
+  static const int schemaVersion = 5;
   static const String fileName = 'annex.db';
 
   // open database file
@@ -62,8 +62,9 @@ class AppDatabase {
         deleted INTEGER NOT NULL DEFAULT 0
       )
     ''');
-    if (version >= 2) await upgradeSchema(db, 1, 2);
+    await upgradeSchema(db, 1, version);
   }
+
   // upgrade schema per version
   static Future<void> upgradeSchema(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
@@ -75,6 +76,77 @@ class AppDatabase {
       await db.execute('ALTER TABLE shopping_items ADD COLUMN bought_by TEXT');
       await db.execute(
         'CREATE INDEX idx_shopping_house ON shopping_items (house_id, deleted, updated_at)',
+      );
+    }
+    // upgrade to version 3
+    if (oldVersion < 3) {
+      // add bills table
+      await db.execute('''
+        CREATE TABLE expenses (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          category TEXT NOT NULL DEFAULT 'other',
+          amount_cents INTEGER NOT NULL,
+          paid_by TEXT NOT NULL,
+          date TEXT NOT NULL,
+          split_type TEXT NOT NULL DEFAULT 'equal',
+          shares TEXT NOT NULL DEFAULT '[]',
+          note TEXT NOT NULL DEFAULT '',
+          created_by TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index bills by house and date
+      await db.execute(
+        'CREATE INDEX idx_expenses_house ON expenses (house_id, deleted, date)',
+      );
+    }
+    // upgrade to version 4
+    if (oldVersion < 4) {
+      // store members offline
+      await db.execute('''
+        CREATE TABLE members (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          display_name TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'member',
+          active INTEGER NOT NULL DEFAULT 1,
+          joined_at TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index members by house
+      await db.execute(
+        'CREATE INDEX idx_members_house ON members (house_id, deleted)',
+      );
+    }
+    // version 5 migration
+    if (oldVersion < 5) {
+      // store settlements
+      await db.execute('''
+        CREATE TABLE settlements (
+          id TEXT PRIMARY KEY,
+          house_id TEXT NOT NULL,
+          from_user_id TEXT NOT NULL,
+          to_user_id TEXT NOT NULL,
+          amount_cents INTEGER NOT NULL,
+          date TEXT NOT NULL,
+          note TEXT NOT NULL DEFAULT '',
+          created_by TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          updated_at TEXT NOT NULL,
+          deleted INTEGER NOT NULL DEFAULT 0
+        )
+      ''');
+      // index settlements by house
+      await db.execute(
+        'CREATE INDEX idx_settlements_house ON settlements (house_id, deleted)',
       );
     }
   }

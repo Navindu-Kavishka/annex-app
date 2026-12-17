@@ -1,5 +1,8 @@
 import '../data/local/app_database.dart';
+import '../data/local/expense_dao.dart';
+import '../data/local/member_dao.dart';
 import '../data/local/outbox_dao.dart';
+import '../data/local/settlement_dao.dart';
 import '../data/local/shopping_dao.dart';
 import '../data/local/sync_meta_dao.dart';
 import '../data/local/synced_store.dart';
@@ -7,13 +10,19 @@ import '../data/remote/api_client.dart';
 import '../data/remote/auth_api.dart';
 import '../data/remote/houses_api.dart';
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/expense_repository.dart';
 import '../data/repositories/house_repository.dart';
+import '../data/repositories/member_repository.dart';
+import '../data/repositories/settlement_repository.dart';
 import '../data/repositories/shopping_repository.dart';
 import '../services/connectivity_watcher.dart';
 import '../services/session_store.dart';
 import '../services/sync_service.dart';
 import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/balance_view_model.dart';
+import '../viewmodels/expense_view_model.dart';
 import '../viewmodels/house_view_model.dart';
+import '../viewmodels/members_view_model.dart';
 import '../viewmodels/shopping_view_model.dart';
 import '../viewmodels/sync_view_model.dart';
 
@@ -29,6 +38,9 @@ class AppServices {
     required this.auth,
     required this.houses,
     required this.sync,
+    required this.members,
+    required this.bills,
+    required this.balances,
     required this.shopping,
   });
 
@@ -41,6 +53,9 @@ class AppServices {
   final AuthViewModel auth;
   final HouseViewModel houses;
   final SyncViewModel sync;
+  final MembersViewModel members;
+  final ExpenseViewModel bills;
+  final BalanceViewModel balances;
   // shopping list view model
   final ShoppingViewModel shopping;
 
@@ -67,6 +82,22 @@ class AppServices {
       api: HousesApi(api),
       session: session,
     );
+    // member repository setup
+    final MemberRepository memberRepository = MemberRepository(
+      dao: MemberDao(store),
+    );
+    // expense repository setup
+    final ExpenseRepository expenseRepository = ExpenseRepository(
+      store: store,
+      dao: ExpenseDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
+    // settlement repository
+    final SettlementRepository settlementRepository = SettlementRepository(
+      store: store,
+      dao: SettlementDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
     // shopping repository setup
     final ShoppingRepository shoppingRepository = ShoppingRepository(
       store: store,
@@ -90,6 +121,25 @@ class AppServices {
       outbox: outbox,
       connectivity: ConnectivityWatcher(),
     );
+    // members view model
+    final MembersViewModel members = MembersViewModel(
+      repository: memberRepository,
+      houses: houses,
+    );
+    // bills view model
+    final ExpenseViewModel bills = ExpenseViewModel(
+      repository: expenseRepository,
+      houses: houses,
+      sync: sync,
+    );
+    // balances view model
+    final BalanceViewModel balances = BalanceViewModel(
+      expenses: expenseRepository,
+      settlements: settlementRepository,
+      members: memberRepository,
+      houses: houses,
+      sync: sync,
+    );
     // shopping view model setup
     final ShoppingViewModel shopping = ShoppingViewModel(
       repository: shoppingRepository,
@@ -107,6 +157,9 @@ class AppServices {
       auth: auth,
       houses: houses,
       sync: sync,
+      members: members,
+      bills: bills,
+      balances: balances,
       shopping: shopping,
     );
   }
@@ -120,6 +173,8 @@ class AppServices {
     houses.addListener(_syncSelectedHouse);
     await sync.start();
     await sync.useHouse(houses.selectedHouseId);
+    await members.load();
+    await balances.load();
   }
 
   // sync the selected house
@@ -132,6 +187,9 @@ class AppServices {
     // stop listening and syncing
     houses.removeListener(_syncSelectedHouse);
     sync.dispose();
+    members.dispose();
+    bills.dispose();
+    balances.dispose();
     // dispose shopping view model
     shopping.dispose();
     houses.dispose();
