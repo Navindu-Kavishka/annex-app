@@ -8,6 +8,7 @@ import 'core/theme.dart';
 import 'viewmodels/auth_view_model.dart';
 import 'viewmodels/balance_view_model.dart';
 import 'viewmodels/chore_view_model.dart';
+import 'viewmodels/issue_view_model.dart';
 import 'viewmodels/expense_view_model.dart';
 import 'viewmodels/house_view_model.dart';
 import 'viewmodels/members_view_model.dart';
@@ -67,6 +68,7 @@ class _AnnexAppState extends State<AnnexApp> {
         ChangeNotifierProvider<ExpenseViewModel>.value(value: widget.services.bills),
         ChangeNotifierProvider<BalanceViewModel>.value(value: widget.services.balances),
         ChangeNotifierProvider<ChoreViewModel>.value(value: widget.services.chores),
+        ChangeNotifierProvider<IssueViewModel>.value(value: widget.services.issues),
         ChangeNotifierProvider<ShoppingViewModel>.value(value: widget.services.shopping),
       ],
       // splash until router ready

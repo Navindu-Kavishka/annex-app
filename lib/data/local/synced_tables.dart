@@ -1,5 +1,6 @@
 import '../../models/chore.dart';
 import '../../models/expense.dart';
+import '../../models/issue.dart';
 import '../../models/member.dart';
 import '../../models/settlement.dart';
 import '../../models/shopping_item.dart';
@@ -88,7 +89,14 @@ class SyncedTables {
     toRow: (Map<String, dynamic> json) => ChoreLog.fromJson(json).toRow(),
     toJson: (Map<String, Object?> row) => ChoreLog.fromRow(row).toJson(),
   );
-  // append issues table
+  static final SyncedTable issues = SyncedTable(
+    name: 'issues',
+    apiPath: 'issues',
+    jsonKey: 'issues',
+    // convert between json and row
+    toRow: (Map<String, dynamic> json) => Issue.fromJson(json).toRow(),
+    toJson: (Map<String, Object?> row) => Issue.fromRow(row).toJson(),
+  );
   static final List<SyncedTable> all = <SyncedTable>[
     shoppingItems,
     expenses,
@@ -98,6 +106,7 @@ class SyncedTables {
     // register chore tables
     chores,
     choreLogs,
+    issues,
   ];
 
   // find table by name
