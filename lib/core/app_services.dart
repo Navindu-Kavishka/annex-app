@@ -1,4 +1,5 @@
 import '../data/local/app_database.dart';
+import '../data/local/expense_dao.dart';
 import '../data/local/member_dao.dart';
 import '../data/local/outbox_dao.dart';
 import '../data/local/shopping_dao.dart';
@@ -8,6 +9,7 @@ import '../data/remote/api_client.dart';
 import '../data/remote/auth_api.dart';
 import '../data/remote/houses_api.dart';
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/expense_repository.dart';
 import '../data/repositories/house_repository.dart';
 import '../data/repositories/member_repository.dart';
 import '../data/repositories/shopping_repository.dart';
@@ -15,6 +17,7 @@ import '../services/connectivity_watcher.dart';
 import '../services/session_store.dart';
 import '../services/sync_service.dart';
 import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/expense_view_model.dart';
 import '../viewmodels/house_view_model.dart';
 import '../viewmodels/members_view_model.dart';
 import '../viewmodels/shopping_view_model.dart';
@@ -33,6 +36,7 @@ class AppServices {
     required this.houses,
     required this.sync,
     required this.members,
+    required this.bills,
     required this.shopping,
   });
 
@@ -46,6 +50,7 @@ class AppServices {
   final HouseViewModel houses;
   final SyncViewModel sync;
   final MembersViewModel members;
+  final ExpenseViewModel bills;
   // shopping list view model
   final ShoppingViewModel shopping;
 
@@ -76,6 +81,12 @@ class AppServices {
     final MemberRepository memberRepository = MemberRepository(
       dao: MemberDao(store),
     );
+    // expense repository setup
+    final ExpenseRepository expenseRepository = ExpenseRepository(
+      store: store,
+      dao: ExpenseDao(store),
+      currentUserId: () => authRepository.currentUser?.id ?? '',
+    );
     // shopping repository setup
     final ShoppingRepository shoppingRepository = ShoppingRepository(
       store: store,
@@ -104,6 +115,12 @@ class AppServices {
       repository: memberRepository,
       houses: houses,
     );
+    // bills view model
+    final ExpenseViewModel bills = ExpenseViewModel(
+      repository: expenseRepository,
+      houses: houses,
+      sync: sync,
+    );
     // shopping view model setup
     final ShoppingViewModel shopping = ShoppingViewModel(
       repository: shoppingRepository,
@@ -122,6 +139,7 @@ class AppServices {
       houses: houses,
       sync: sync,
       members: members,
+      bills: bills,
       shopping: shopping,
     );
   }
@@ -149,6 +167,7 @@ class AppServices {
     houses.removeListener(_syncSelectedHouse);
     sync.dispose();
     members.dispose();
+    bills.dispose();
     // dispose shopping view model
     shopping.dispose();
     houses.dispose();
