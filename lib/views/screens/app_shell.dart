@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../viewmodels/balance_view_model.dart';
 import '../../viewmodels/chore_view_model.dart';
 import '../../viewmodels/expense_view_model.dart';
+import '../../viewmodels/house_view_model.dart';
 import '../../viewmodels/issue_view_model.dart';
 import '../../viewmodels/members_view_model.dart';
 import '../../viewmodels/sync_view_model.dart';
@@ -68,6 +69,9 @@ class _AppShellState extends State<AppShell> {
     final ChoreViewModel chores = context.read<ChoreViewModel>();
     final IssueViewModel issues = context.read<IssueViewModel>();
     final BalanceViewModel balances = context.read<BalanceViewModel>();
+    final HouseViewModel houses = context.read<HouseViewModel>();
+    // offline start kept only id and name, fetch the full house now
+    if (houses.selectedHouse?.inviteCode.isEmpty ?? false) await houses.load();
     // reload every list from sqlite
     await members.load();
     await bills.load();
