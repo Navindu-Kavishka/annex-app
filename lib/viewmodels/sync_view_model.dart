@@ -32,6 +32,7 @@ class SyncViewModel extends ChangeNotifier {
   bool _syncing = false;
   int _pendingCount = 0;
   DateTime? _lastSyncAt;
+  int _epoch = 0;
   String? _message;
   String? _errorMessage;
 
@@ -40,6 +41,8 @@ class SyncViewModel extends ChangeNotifier {
   bool get syncing => _syncing;
   int get pendingCount => _pendingCount;
   DateTime? get lastSyncAt => _lastSyncAt;
+  // count finished sync rounds
+  int get epoch => _epoch;
   String? get message => _message;
   String? get errorMessage => _errorMessage;
 
@@ -82,6 +85,7 @@ class SyncViewModel extends ChangeNotifier {
     // store sync error
     _errorMessage = result.error;
     _online = result.error == null;
+    _epoch += 1;
     await refreshPendingCount();
   }
 
