@@ -132,7 +132,9 @@ class BalanceCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${_nameOf(transfer.fromUserId)} pays '
+                        // "You pay", "Kasun pays"
+                        '${_nameOf(transfer.fromUserId)} '
+                        '${transfer.fromUserId == currentUserId ? 'pay' : 'pays'} '
                         '${_nameOf(transfer.toUserId)}',
                         style: theme.textTheme.bodyMedium?.copyWith(color: onSurface),
                       ),
