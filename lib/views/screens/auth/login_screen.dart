@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/validators.dart';
 import '../../../viewmodels/auth_view_model.dart';
+import '../../widgets/app_logo.dart';
 
 // login screen
 class LoginScreen extends StatefulWidget {
@@ -49,8 +50,8 @@ class _LoginScreenState extends State<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
             children: <Widget>[
-              // app icon and heading
-              Icon(Icons.home_work_outlined, size: 56, color: theme.colorScheme.primary),
+              // app logo and heading
+              const Center(child: AppLogo(size: 64)),
               const SizedBox(height: 16),
               Text(
                 'Welcome back',
