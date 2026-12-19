@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme.dart';
 import '../../../models/member.dart';
 import '../../../viewmodels/auth_view_model.dart';
 import '../../../viewmodels/house_view_model.dart';
@@ -30,6 +31,7 @@ class MoreScreen extends StatelessWidget {
                 child: const Text('Cancel'),
               ),
               FilledButton(
+                style: dialogButtonStyle,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Sign out'),
               ),
@@ -283,6 +285,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
+          style: dialogButtonStyle,
           onPressed: () {
             // validate and return values
             if (!(_formKey.currentState?.validate() ?? false)) return;

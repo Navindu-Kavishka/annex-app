@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme.dart';
 import '../../../models/chore.dart';
 import '../../../viewmodels/auth_view_model.dart';
 import '../../../viewmodels/chore_view_model.dart';
@@ -199,6 +200,7 @@ class _ChoresScreenState extends State<ChoresScreen> {
                 child: const Text('Keep it'),
               ),
               FilledButton(
+                style: dialogButtonStyle,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Delete'),
               ),

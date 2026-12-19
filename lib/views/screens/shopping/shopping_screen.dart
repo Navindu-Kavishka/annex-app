@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme.dart';
 import '../../../models/shopping_item.dart';
 import '../../../viewmodels/shopping_view_model.dart';
 import '../../../viewmodels/sync_view_model.dart';
@@ -327,7 +328,7 @@ class _ItemDialogState extends State<_ItemDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(onPressed: _save, child: const Text('Save')),
+        FilledButton(style: dialogButtonStyle, onPressed: _save, child: const Text('Save')),
       ],
     );
   }

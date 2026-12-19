@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/balance_calculator.dart';
 import '../../../core/money.dart';
+import '../../../core/theme.dart';
 import '../../../models/settlement.dart';
 import '../../../viewmodels/auth_view_model.dart';
 import '../../../viewmodels/balance_view_model.dart';
@@ -172,6 +173,7 @@ class _BalancesScreenState extends State<BalancesScreen> {
                 child: const Text('Cancel'),
               ),
               FilledButton(
+                style: dialogButtonStyle,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Record it'),
               ),

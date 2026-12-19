@@ -154,6 +154,9 @@ class AnnexColors extends ThemeExtension<AnnexColors> {
   }
 }
 
+// normal size button for dialog actions, so it sits next to Cancel
+final ButtonStyle dialogButtonStyle = FilledButton.styleFrom(minimumSize: const Size(64, 40));
+
 // light theme
 ThemeData buildAnnexTheme() => _buildTheme(_lightScheme(), AnnexColors.light);
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/money.dart';
+import '../../../core/theme.dart';
 import '../../../models/expense.dart';
 import '../../../viewmodels/expense_view_model.dart';
 import '../../../viewmodels/members_view_model.dart';
@@ -63,6 +64,7 @@ class _BillsScreenState extends State<BillsScreen> {
               ),
               // delete button
               FilledButton(
+                style: dialogButtonStyle,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Delete'),
               ),
