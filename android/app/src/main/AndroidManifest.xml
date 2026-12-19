@@ -2,7 +2,7 @@
     <!-- Needed by the release build. Flutter adds it to debug builds only. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="annex"
+        android:label="Annex"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
