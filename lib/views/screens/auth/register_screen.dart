@@ -20,6 +20,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _password = TextEditingController();
+  bool _showPassword = false;
 
   // free the controllers
   @override
@@ -120,13 +121,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
               // password field
               TextFormField(
                 controller: _password,
-                obscureText: true,
+                obscureText: !_showPassword,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: 'Password',
                   helperText: 'At least 6 characters',
                   prefixIcon: const Icon(Icons.lock_outline),
+                  // eye button to show or hide the password
+                  suffixIcon: IconButton(
+                    tooltip: _showPassword ? 'Hide password' : 'Show password',
+                    icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                    onPressed: () => setState(() => _showPassword = !_showPassword),
+                  ),
                   errorText: auth.fieldErrors['password'],
                 ),
                 validator: Validators.password,
