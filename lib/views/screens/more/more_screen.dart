@@ -204,15 +204,7 @@ class MoreScreen extends StatelessWidget {
             title: Text('Sign out', style: TextStyle(color: theme.colorScheme.error)),
             onTap: () => _signOut(context),
           ),
-          // app footer
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Annex · CI6330 coursework\nFlutter + Node/Express on MongoDB',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12),
-            ),
-          ),
+          const SizedBox(height: 16),
         ],
       ),
     );
