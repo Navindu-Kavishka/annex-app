@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/app_logo.dart';
+
 // splash screen
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -15,15 +17,8 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // house icon circle
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: const Text('🏠', style: TextStyle(fontSize: 44)),
-            ),
+            // app logo
+            const AppLogo(size: 96),
             const SizedBox(height: 20),
             // app name
             Text(
