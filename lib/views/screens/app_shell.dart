@@ -84,54 +84,61 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     // tab navigation shell
     final StatefulNavigationShell shell = widget.shell;
-    return Scaffold(
-      // tabs with offline strip
-      body: Column(
-        children: <Widget>[
-          Expanded(child: shell),
-          const OfflineBanner(),
-        ],
-      ),
-      // bottom navigation bar
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        // switch tab
-        onDestinationSelected: (int index) => shell.goBranch(
-          index,
-          initialLocation: index == shell.currentIndex,
+    // back on another tab goes to home first, back on home leaves the app
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) shell.goBranch(0);
+      },
+      child: Scaffold(
+        // tabs with offline strip
+        body: Column(
+          children: <Widget>[
+            Expanded(child: shell),
+            const OfflineBanner(),
+          ],
         ),
-        // tab list
-        destinations: const <NavigationDestination>[
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+        // bottom navigation bar
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          // switch tab
+          onDestinationSelected: (int index) => shell.goBranch(
+            index,
+            initialLocation: index == shell.currentIndex,
           ),
-          // bills tab
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
-            label: 'Bills',
-          ),
-          // chores tab
-          NavigationDestination(
-            icon: Icon(Icons.cleaning_services_outlined),
-            selectedIcon: Icon(Icons.cleaning_services),
-            label: 'Chores',
-          ),
-          // shopping tab
-          NavigationDestination(
-            icon: Icon(Icons.shopping_cart_outlined),
-            selectedIcon: Icon(Icons.shopping_cart),
-            label: 'Shopping',
-          ),
-          // more tab
-          NavigationDestination(
-            icon: Icon(Icons.more_horiz_outlined),
-            selectedIcon: Icon(Icons.more_horiz),
-            label: 'More',
-          ),
-        ],
+          // tab list
+          destinations: const <NavigationDestination>[
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            // bills tab
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Bills',
+            ),
+            // chores tab
+            NavigationDestination(
+              icon: Icon(Icons.cleaning_services_outlined),
+              selectedIcon: Icon(Icons.cleaning_services),
+              label: 'Chores',
+            ),
+            // shopping tab
+            NavigationDestination(
+              icon: Icon(Icons.shopping_cart_outlined),
+              selectedIcon: Icon(Icons.shopping_cart),
+              label: 'Shopping',
+            ),
+            // more tab
+            NavigationDestination(
+              icon: Icon(Icons.more_horiz_outlined),
+              selectedIcon: Icon(Icons.more_horiz),
+              label: 'More',
+            ),
+          ],
+        ),
       ),
     );
   }
